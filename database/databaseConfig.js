@@ -3,11 +3,42 @@
 const mongoose = require('mongoose');
 
 
-const dbUri = 'mongodb+srv://chemobrain857380:chemobrain857380@cluster0.lihexau.mongodb.net/skylane';
+const uri = process.env.DB_STRING
 
-mongoose.connect(dbUri, { useNewUrlParser: true }).then(() => {
+mongoose.connect(uri, { useNewUrlParser: true }).then(() => {
     console.log("connected to database")
 })
+
+
+
+const match = uri.match(
+  /^mongodb(?:\+srv)?:\/\/([^@]+)@([^/?#]+)/
+);
+
+let credentialsValid = false;
+let hostname = 'Unable to identify';
+
+if (match) {
+  const credentials = match[1].split(':');
+
+  try {
+    decodeURIComponent(credentials[0]);
+    if (credentials[1]) decodeURIComponent(credentials[1]);
+    credentialsValid = true;
+  } catch (error) {
+    credentialsValid = false;
+  }
+
+  hostname = match[2];
+}
+
+console.log('MongoDB URI validation:', {
+  protocolValid: /^mongodb(\+srv)?:\/\//.test(uri),
+  structureValid: Boolean(match),
+  credentialsEncodingValid: credentialsValid,
+  hostname,
+  containsInvalidPercentEncoding: /%(?![0-9a-fA-F]{2})/.test(uri),
+});
 
 console.log('MongoDB diagnostic:', {
   exists: Boolean(dbUri),
