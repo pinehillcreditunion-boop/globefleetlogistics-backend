@@ -19,7 +19,7 @@ router.post('/track', async (req, res, next) => {
       return res.status(400).json({ ok: false, html });
     }
 
-    await connectDB();
+   
     const shipment = await Cossignment.findOne({
       courier_Reference_No: trackingNumber,
     }).lean();

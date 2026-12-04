@@ -1,27 +1,11 @@
 const mongoose = require('mongoose');
 
-let connectionPromise;
+
+mongoose.connect(process.env.DB_STRING).then(() => {
+    //console.log("connected to database")
+})
 
 
-async function connectDB() {
-  if (mongoose.connection.readyState === 1) return mongoose.connection;
-  if (connectionPromise) return connectionPromise;
-
-  const uri = process.env.DB_STRING
-  connectionPromise = mongoose.connect(uri, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-    serverSelectionTimeoutMS: 15000,
-    connectTimeoutMS: 15000,
-  }).then(() => mongoose.connection).catch((error) => {
-    connectionPromise = null;
-    throw error;
-  });
-
-  return connectionPromise;
-}
-
-// Keep these model names, fields and references compatible with the existing
 // shipment database and the separate application that writes shipment records.
 const CosignmentSchema = new mongoose.Schema({
   shipper_name: String,
@@ -78,4 +62,4 @@ const HistorySchema = new mongoose.Schema({
 const Cosignment = mongoose.models.Cosignment || mongoose.model('Cosignment', CosignmentSchema);
 const History = mongoose.models.History || mongoose.model('History', HistorySchema);
 
-module.exports = { connectDB, Cosignment, Cossignment: Cosignment, History };
+module.exports = {  Cosignment, Cossignment: Cosignment, History };
