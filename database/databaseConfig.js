@@ -41,13 +41,13 @@ console.log('MongoDB URI validation:', {
 });
 
 console.log('MongoDB diagnostic:', {
-  exists: Boolean(dbUri),
-  length: dbUri ? dbUri.length : 0,
-  startsCorrectly: dbUri
-    ? /^(mongodb|mongodb\+srv):\/\//.test(dbUri.trim())
+  exists: Boolean(uri),
+  length: uri ? uri.length : 0,
+  startsCorrectly: uri
+    ? /^(mongodb|mongodb\+srv):\/\//.test(uri.trim())
     : false,
-  hasLeadingOrTrailingWhitespace: dbUri
-    ? dbUri !== dbUri.trim()
+  hasLeadingOrTrailingWhitespace: uri
+    ? uri !== uri.trim()
     : false,
 });
 
