@@ -5,7 +5,6 @@ const mongoose = require('mongoose');
 
 const uri = process.env.DB_STRING
 
-console.log(uri)
 
 mongoose.connect(uri, { useNewUrlParser: true }).then(() => {
     console.log("connected to database")
