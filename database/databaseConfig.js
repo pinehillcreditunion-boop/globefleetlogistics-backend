@@ -2,50 +2,12 @@ const mongoose = require('mongoose');
 
 let connectionPromise;
 
-function getMongoUri() {
-  const raw = process.env.DB_STRING;
-  if (!raw || !String(raw).trim()) {
-    const error = new Error('DB_STRING is not configured in the backend environment.');
-    error.statusCode = 500;
-    throw error;
-  }
-
-  const uri = String(raw).trim().replace(/^['"]+|['"]+$/g, '');
-  if (!/^mongodb(?:\+srv)?:\/\//i.test(uri)) {
-    const error = new Error('DB_STRING must begin with mongodb:// or mongodb+srv://.');
-    error.statusCode = 500;
-    throw error;
-  }
-  if (/%(?![0-9a-f]{2})/i.test(uri)) {
-    const error = new Error('DB_STRING contains invalid percent-encoding. URL-encode special characters in the MongoDB username and password.');
-    error.statusCode = 500;
-    throw error;
-  }
-
-  const authority = uri.replace(/^mongodb(?:\+srv)?:\/\//i, '').split(/[/?#]/, 1)[0];
-  const atIndex = authority.lastIndexOf('@');
-  if (atIndex >= 0) {
-    const credentials = authority.slice(0, atIndex);
-    const separator = credentials.indexOf(':');
-    const parts = separator >= 0
-      ? [credentials.slice(0, separator), credentials.slice(separator + 1)]
-      : [credentials];
-    try {
-      parts.forEach((part) => decodeURIComponent(part));
-    } catch (_error) {
-      const error = new Error('DB_STRING has invalid percent-encoding in its username or password. URL-encode special characters such as @, # and %.');
-      error.statusCode = 500;
-      throw error;
-    }
-  }
-  return uri;
-}
 
 async function connectDB() {
   if (mongoose.connection.readyState === 1) return mongoose.connection;
   if (connectionPromise) return connectionPromise;
 
-  const uri = getMongoUri();
+  const uri = process.env.DB_STRING
   connectionPromise = mongoose.connect(uri, {
     useNewUrlParser: true,
     useUnifiedTopology: true,
