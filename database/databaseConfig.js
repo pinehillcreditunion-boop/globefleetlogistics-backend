@@ -1,9 +1,24 @@
+
+
 const mongoose = require('mongoose');
 
 
-mongoose.connect('mongodb+srv://chemobrain857380:chemobrain857380@cluster0.lihexau.mongodb.net/skylane',{ useNewUrlParser: true }).then(() => {
+const dbUri = 'mongodb+srv://chemobrain857380:chemobrain857380@cluster0.lihexau.mongodb.net/skylane';
+
+mongoose.connect(dbUri, { useNewUrlParser: true }).then(() => {
     console.log("connected to database")
 })
+
+console.log('MongoDB diagnostic:', {
+  exists: Boolean(dbUri),
+  length: dbUri ? dbUri.length : 0,
+  startsCorrectly: dbUri
+    ? /^(mongodb|mongodb\+srv):\/\//.test(dbUri.trim())
+    : false,
+  hasLeadingOrTrailingWhitespace: dbUri
+    ? dbUri !== dbUri.trim()
+    : false,
+});
 
 
 // shipment database and the separate application that writes shipment records.
