@@ -1,0 +1,20 @@
+{
+  "name": "globefleet-shipment-api",
+  "version": "1.0.0",
+  "private": true,
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js",
+    "check": "node --check app.js && node --check database/databaseConfig.js && node --check routes/client.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "mongoose": "5.13.20"
+  },
+  "devDependencies": { "nodemon": "^3.1.9" }
+}
