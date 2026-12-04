@@ -39,6 +39,7 @@ app.use((req, res) => {
 });
 
 app.use((error, req, res, _next) => {
+  console.log(error);
   console.error('API request failed:', {
     method: req.method,
     path: req.path,
