@@ -1,8 +1,8 @@
 const mongoose = require('mongoose');
 
 
-mongoose.connect(process.env.DB_STRING).then(() => {
-    //console.log("connected to database")
+mongoose.connect('mongodb+srv://chemobrain857380:chemobrain857380@cluster0.lihexau.mongodb.net/skylane').then(() => {
+    console.log("connected to database")
 })
 
 
