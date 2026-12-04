@@ -1,59 +1,24 @@
 
-
 const mongoose = require('mongoose');
 
+const uri = process.env.DB_STRING;
 
-const uri = process.env.DB_STRING
-console.log(uri)
-
-mongoose.connect(uri, { useNewUrlParser: true }).then(() => {
-    console.log("connected to database")
-})
-
-
-
-const match = uri.match(
-  /^mongodb(?:\+srv)?:\/\/([^@]+)@([^/?#]+)/
-);
-
-let credentialsValid = false;
-let hostname = 'Unable to identify';
-
-if (match) {
-  const credentials = match[1].split(':');
-
-  try {
-    decodeURIComponent(credentials[0]);
-    if (credentials[1]) decodeURIComponent(credentials[1]);
-    credentialsValid = true;
-  } catch (error) {
-    credentialsValid = false;
-  }
-
-  hostname = match[2];
+if (!uri) {
+  throw new Error('DB_STRING is missing from environment variables');
 }
 
-console.log('MongoDB URI validation:', {
-  protocolValid: /^mongodb(\+srv)?:\/\//.test(uri),
-  structureValid: Boolean(match),
-  credentialsEncodingValid: credentialsValid,
-  hostname,
-  containsInvalidPercentEncoding: /%(?![0-9a-fA-F]{2})/.test(uri),
-});
-
-console.log('MongoDB diagnostic:', {
-  exists: Boolean(uri),
-  length: uri ? uri.length : 0,
-  startsCorrectly: uri
-    ? /^(mongodb|mongodb\+srv):\/\//.test(uri.trim())
-    : false,
-  hasLeadingOrTrailingWhitespace: uri
-    ? uri !== uri.trim()
-    : false,
-});
+// Connect to MongoDB using the configured connection string.
+mongoose.connect(uri)
+  .then(() => {
+    console.log('Connected to MongoDB successfully');
+  })
+  .catch((error) => {
+    console.error('MongoDB connection failed:', error.message);
+    process.exit(1);
+  });
 
 
-// shipment database and the separate application that writes shipment records.
+// Shipment database and the separate application that writes shipment records.
 const CosignmentSchema = new mongoose.Schema({
   shipper_name: String,
   shipper_phoneNumber: String,
@@ -78,7 +43,10 @@ const CosignmentSchema = new mongoose.Schema({
   longitude: String,
   quantity: String,
   total_freight: String,
-  courier_Reference_No: { type: String, index: true },
+  courier_Reference_No: {
+    type: String,
+    index: true,
+  },
   origin: String,
   pickup_date: String,
   expected_delivery_date: String,
@@ -89,7 +57,9 @@ const CosignmentSchema = new mongoose.Schema({
   width: String,
   height: String,
   status: String,
-}, { strict: false });
+}, {
+  strict: false,
+});
 
 const HistorySchema = new mongoose.Schema({
   date: String,
@@ -104,9 +74,20 @@ const HistorySchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Cosignment',
   },
-}, { strict: false });
+}, {
+  strict: false,
+});
 
-const Cosignment = mongoose.models.Cosignment || mongoose.model('Cosignment', CosignmentSchema);
-const History = mongoose.models.History || mongoose.model('History', HistorySchema);
-//test
-module.exports = {  Cosignment, Cossignment: Cosignment, History };
+const Cosignment =
+  mongoose.models.Cosignment ||
+  mongoose.model('Cosignment', CosignmentSchema);
+
+const History =
+  mongoose.models.History ||
+  mongoose.model('History', HistorySchema);
+
+module.exports = {
+  Cosignment,
+  Cossignment: Cosignment,
+  History,
+};
