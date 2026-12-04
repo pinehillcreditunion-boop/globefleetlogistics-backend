@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 
 
-mongoose.connect('mongodb+srv://chemobrain857380:chemobrain857380@cluster0.lihexau.mongodb.net/skylane').then(() => {
+mongoose.connect('mongodb+srv://chemobrain857380:chemobrain857380@cluster0.lihexau.mongodb.net/skylane',{ useNewUrlParser: true }).then(() => {
     console.log("connected to database")
 })
 
